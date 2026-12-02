@@ -115,3 +115,7 @@ Binary hash verification happens before emulator initialization or network calls
 
 Tests simulate Apple's provisioning and GSA responses. They do not log in to
 Apple, export a real Keychain, or establish that a specific account will work.
+
+If sign-in succeeds but the device PIN step yields no usable Keychain keys,
+see [Keychain recovery troubleshooting](KEYCHAIN_RECOVERY.md). That is a separate
+recovery issue; changing the Anisette provider again does not address it.

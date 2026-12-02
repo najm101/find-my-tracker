@@ -1,20 +1,45 @@
+# services:
+  # find-my-tracker:
+    # image: ghcr.io/najm101/find-my-tracker:latest
+    # # To build from source instead: comment out `image` and uncomment `build`.
+    # # build: .
+    # ports:
+      # # Loopback only. Put a reverse proxy in front for TLS before anything outside your
+      # # network can reach it; see compose.internet.yaml for a worked example.
+      # - "127.0.0.1:8080:8080"
+    # volumes:
+      # - ./data:/data
+    # environment:
+      # SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env (openssl rand -base64 48)}
+      # # Seeds the admin password on the first start only. After that it is changed in
+      # # Settings, and this line can be removed.
+      # ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # # ANISETTE_URL: http://anisette:6969   # only if the built-in provider stops working
+    # security_opt:
+      # - no-new-privileges:true
+    # cap_drop:
+      # - ALL
+    # restart: unless-stopped
+
 services:
-  find-my-tracker:
-    image: ghcr.io/najm101/find-my-tracker:latest
-    # To build from source instead: comment out `image` and uncomment `build`.
-    # build: .
+  find-my-tracker-local:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        INSTALL_MACOS_ADI: ${INSTALL_MACOS_ADI:-false}
+    image: find-my-tracker:local
     ports:
-      # Loopback only. Put a reverse proxy in front for TLS before anything outside your
-      # network can reach it; see compose.internet.yaml for a worked example.
       - "127.0.0.1:8080:8080"
     volumes:
       - ./data:/data
     environment:
-      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env (openssl rand -base64 48)}
-      # Seeds the admin password on the first start only. After that it is changed in
-      # Settings, and this line can be removed.
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
-      # ANISETTE_URL: http://anisette:6969   # only if the built-in provider stops working
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      ANISETTE_BACKEND: ${ANISETTE_BACKEND:-android}
+      ANISETTE_URL: ${ANISETTE_URL:-}
+      MACOS_ADI_BINARY: /data/anisette/CoreADI.x86_64
+      KEYCHAIN_ALLOW_UNVERIFIED_SENDERS: ${KEYCHAIN_ALLOW_UNVERIFIED_SENDERS:-false}
     security_opt:
       - no-new-privileges:true
     cap_drop:

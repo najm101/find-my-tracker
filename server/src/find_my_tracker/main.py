@@ -61,6 +61,7 @@ def _default_apple_factory(settings: Settings) -> AppleClientFactory:
         anisette_libs_path=settings.anisette_libs_path,
         anisette_backend=settings.anisette_backend,
         macos_adi_binary=settings.macos_adi_binary_path,
+        keychain_allow_unverified_senders=settings.keychain_allow_unverified_senders,
     )
 
 

@@ -40,6 +40,8 @@ class Settings(BaseSettings):
     anisette_url: str | None = None
     anisette_backend: Literal["android", "macos"] = "android"
     macos_adi_binary: Path | None = None
+    # Explicit trust tradeoff for peers the pinned permanent-info parser cannot read.
+    keychain_allow_unverified_senders: bool = False
 
     @model_validator(mode="after")
     def validate_anisette_backend(self) -> Settings:

@@ -114,6 +114,7 @@ compose up -d`. Migrations run on their own.
 | `ANISETTE_BACKEND` | `android` | Opt into `macos` for the experimental CoreADI provider; leave `ANISETTE_URL` empty |
 | `INSTALL_MACOS_ADI` | `false` | Docker build argument: set `true` to install the optional macOS emulator when building from source |
 | `MACOS_ADI_BINARY` | `data/anisette/CoreADI.x86_64` | Path inside the container to the separately supplied, checksum-verified executable |
+| `KEYCHAIN_ALLOW_UNVERIFIED_SENDERS` | `false` | Opt-in workaround for Keychain peers with unreadable signing keys; [trust tradeoff and setup](docs/KEYCHAIN_RECOVERY.md) |
 | `PORT` / `LOG_LEVEL` | `8080` / `INFO` | |
 | `DEMO_MODE` | `false` | Fake Apple with demo data |
 | `ROUTING_URL` | | Your own [Valhalla](https://github.com/valhalla/valhalla) server for predicted routes. Locks the choice in Settings |
