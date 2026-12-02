@@ -26,10 +26,15 @@ ENV UV_COMPILE_BYTECODE=1 \
     PATH="/app/.venv/bin:$PATH"
 
 WORKDIR /app
+ARG INSTALL_MACOS_ADI=false
 COPY server/pyproject.toml server/uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project
+RUN if [ "$INSTALL_MACOS_ADI" = "true" ]; then \
+      uv sync --frozen --no-dev --no-install-project --extra macos-adi; \
+    else uv sync --frozen --no-dev --no-install-project; fi
 COPY server/ ./
-RUN uv sync --frozen --no-dev
+RUN if [ "$INSTALL_MACOS_ADI" = "true" ]; then \
+      uv sync --frozen --no-dev --extra macos-adi; \
+    else uv sync --frozen --no-dev; fi
 
 COPY --from=web /web/build/client ./static
 

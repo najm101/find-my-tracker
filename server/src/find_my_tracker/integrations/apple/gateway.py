@@ -11,7 +11,7 @@ from __future__ import annotations
 import base64
 import logging
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, Literal, cast
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
@@ -65,6 +65,11 @@ def _translate(e: Exception) -> AppleError:
     """Map a FindMy.py exception to ours. Order matters: specific before general."""
     if isinstance(e, AppleError):
         return e
+    if isinstance(e, KeyError) and e.args == ("ptm",):
+        return AppleUnavailable(
+            "Apple rejected Anisette provisioning before account authentication. "
+            "Try the opt-in macOS ADI backend; see docs/MACOS_ADI.md."
+        )
     if isinstance(e, InvalidCredentialsError):
         return AppleInvalidCredentials("Apple rejected the Apple ID or password.")
     if isinstance(e, UnauthorizedError | InvalidStateError):
@@ -276,8 +281,19 @@ class FindMyPyClient:
 class FindMyPyClientFactory:
     """Creates clients that all present as this installation's one `DeviceIdentity`."""
 
-    def __init__(self, *, anisette_url: str | None, anisette_libs_path: Path) -> None:
+    def __init__(
+        self,
+        *,
+        anisette_url: str | None,
+        anisette_libs_path: Path,
+        anisette_backend: Literal["android", "macos"] = "android",
+        macos_adi_binary: Path | None = None,
+    ) -> None:
+        if anisette_backend == "macos" and anisette_url:
+            raise ValueError("Leave ANISETTE_URL empty when using the macOS backend.")
         self._anisette_url = anisette_url
+        self._backend = anisette_backend
+        self._macos_binary = macos_adi_binary or anisette_libs_path.parent / "CoreADI.x86_64"
         self._libs_path = anisette_libs_path
         self._libs_path.parent.mkdir(parents=True, exist_ok=True)
         self._identity: DeviceIdentity | None = None
@@ -301,7 +317,26 @@ class FindMyPyClientFactory:
         if identity is None:
             msg = "No device identity set; the app must call set_identity() at startup."
             raise RuntimeError(msg)
-        if identity.anisette:
+        if self._backend == "macos":
+            from find_my_tracker.integrations.apple.macos_adi import (
+                PROVIDER_TYPE,
+                MacOSAnisetteProvider,
+                MacOSAppleAccount,
+            )
+
+            # Never feed Android/remote provisioning state into the macOS emulator.
+            state = identity.anisette
+            if state is not None and state.get("type") != PROVIDER_TYPE:
+                state = None
+            macos = MacOSAnisetteProvider(
+                binary=self._macos_binary,
+                uid=identity.uid,
+                devid=identity.devid,
+                serial=identity.serial,
+                state=state,
+            )
+            return FindMyPyClient(MacOSAppleAccount(macos, uid=identity.uid, devid=identity.devid))
+        if identity.anisette and identity.anisette.get("type") != "aniMacOS":
             # Same provisioned "machine" as every earlier sign-in.
             provider = get_provider_from_mapping(
                 cast("Any", identity.anisette), libs_path=str(self._libs_path)
@@ -314,10 +349,27 @@ class FindMyPyClientFactory:
         return FindMyPyClient(account)
 
     def restore(self, session: dict[str, Any]) -> FindMyPyClient:
+        stored_macos = session.get("anisette", {}).get("type") == "aniMacOS"
+        if stored_macos != (self._backend == "macos"):
+            raise AppleAuthExpired("The Anisette backend changed. Sign in to Apple again.")
         try:
-            account = AsyncAppleAccount.from_json(
-                cast("Any", session), anisette_libs_path=str(self._libs_path)
-            )
+            if stored_macos:
+                from find_my_tracker.integrations.apple.macos_adi import (
+                    MacOSAnisetteProvider,
+                    MacOSAppleAccount,
+                )
+
+                provider = MacOSAnisetteProvider.from_json(
+                    session["anisette"], binary=self._macos_binary
+                )
+                ids = session["ids"]
+                if (provider._uid, provider._devid) != (ids["uid"], ids["devid"]):
+                    raise ValueError("The saved account and macOS provider identities differ.")
+                account = MacOSAppleAccount(provider, state_info=cast("Any", session))
+            else:
+                account = AsyncAppleAccount.from_json(
+                    cast("Any", session), anisette_libs_path=str(self._libs_path)
+                )
         except Exception as e:
             msg = "The saved Apple session could not be restored. Sign in again."
             raise AppleAuthExpired(msg) from e

@@ -514,6 +514,11 @@ dependencies = [
     { name = "uvicorn", extra = ["standard"] },
 ]
 
+[package.optional-dependencies]
+macos-adi = [
+    { name = "macos-adi-emulator" },
+]
+
 [package.dev-dependencies]
 dev = [
     { name = "basedpyright" },
@@ -533,6 +538,7 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.141.1,<0.142" },
     { name = "findmy", git = "https://github.com/parawanderer/FindMy.py?rev=7969003ca785658369b650f75d9e7ca519566bf6" },
     { name = "itsdangerous", specifier = ">=2.2" },
+    { name = "macos-adi-emulator", marker = "extra == 'macos-adi'", git = "https://github.com/sacca97/os-findmy-e?subdirectory=macOS-ADI-emulator&rev=d4d2a832baf47d1cf43d989879950ac2aec45f47" },
     { name = "pydantic", specifier = ">=2.13.5,<3" },
     { name = "pydantic-settings", specifier = ">=2.11,<3" },
     { name = "pyotp", specifier = ">=2.9" },
@@ -541,6 +547,7 @@ requires-dist = [
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.54,<2.1" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.53.0,<0.54" },
 ]
+provides-extras = ["macos-adi"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -791,6 +798,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/9c/cb/8ac0172223afbccb63986cc25049b154ecfb5e85932587206f42317be31d/itsdangerous-2.2.0.tar.gz", hash = "sha256:e0050c0b7da1eea53ffaf149c0cfbb5c6e2e2b69c4bef22c81fa6eb73e5f6173", size = 54410, upload-time = "2024-04-16T21:28:15.614Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/04/96/92447566d16df59b2a776c0fb82dbc4d9e07cd95062562af01e408583fc4/itsdangerous-2.2.0-py3-none-any.whl", hash = "sha256:c6242fc49e35958c8b15141343aa660db5fc54d4f13a1db01a3f5891b98700ef", size = 16234, upload-time = "2024-04-16T21:28:14.499Z" },
+]
+
+[[package]]
+name = "macos-adi-emulator"
+version = "0.1.0"
+source = { git = "https://github.com/sacca97/os-findmy-e?subdirectory=macOS-ADI-emulator&rev=d4d2a832baf47d1cf43d989879950ac2aec45f47#d4d2a832baf47d1cf43d989879950ac2aec45f47" }
+dependencies = [
+    { name = "certifi" },
+    { name = "unicorn" },
 ]
 
 [[package]]
