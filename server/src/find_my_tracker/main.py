@@ -57,7 +57,11 @@ def _default_apple_factory(settings: Settings) -> AppleClientFactory:
     from find_my_tracker.integrations.apple.gateway import FindMyPyClientFactory
 
     return FindMyPyClientFactory(
-        anisette_url=settings.anisette_url, anisette_libs_path=settings.anisette_libs_path
+        anisette_url=settings.anisette_url,
+        anisette_libs_path=settings.anisette_libs_path,
+        anisette_backend=settings.anisette_backend,
+        macos_adi_binary=settings.macos_adi_binary_path,
+        keychain_allow_unverified_senders=settings.keychain_allow_unverified_senders,
     )
 
 

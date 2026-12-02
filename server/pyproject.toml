@@ -27,6 +27,9 @@ dependencies = [
 [project.scripts]
 find-my-tracker = "find_my_tracker.__main__:main"
 
+[project.optional-dependencies]
+macos-adi = ["macos-adi-emulator"]
+
 [dependency-groups]
 dev = [
     "ruff>=0.14",
@@ -38,6 +41,7 @@ dev = [
 
 [tool.uv.sources]
 FindMy = { git = "https://github.com/parawanderer/FindMy.py", rev = "7969003ca785658369b650f75d9e7ca519566bf6" }
+macos-adi-emulator = { git = "https://github.com/sacca97/os-findmy-e", rev = "d4d2a832baf47d1cf43d989879950ac2aec45f47", subdirectory = "macOS-ADI-emulator" }
 
 [build-system]
 requires = ["uv_build>=0.11,<0.12"]

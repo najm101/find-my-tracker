@@ -53,10 +53,10 @@ class DeviceIdentityService:
         Keep the anisette provisioning made during the first sign-in.
 
         Provisioning is what makes the anisette "machine"; reusing it is what keeps later
-        sign-ins on the same device-list entry. Called after every sign-in attempt; a no-op
-        once the state is stored.
+        sign-ins on the same device-list entry. Capture changed state too, including an
+        explicit backend switch, so the next sign-in can restore the selected provider.
         """
-        if self.identity is None or self.identity.anisette:
+        if self.identity is None:
             return
         try:
             seen = self._apple.identity_of(client.export_session())
@@ -64,6 +64,8 @@ class DeviceIdentityService:
             logger.debug("No session to capture the device identity from", exc_info=True)
             return
         if seen is None or not seen.anisette or seen.devid != self.identity.devid:
+            return
+        if seen.anisette == self.identity.anisette:
             return
         self.identity.anisette = seen.anisette
         async with self._db.session() as session:

@@ -111,6 +111,10 @@ compose up -d`. Migrations run on their own.
 | `ADMIN_PASSWORD_RESET` | `false` | Start once with this and `ADMIN_PASSWORD` to reset a lost password. Then turn it off |
 | `DATABASE_URL` | SQLite in `data/` | PostgreSQL instead, e.g. `postgresql://user:password@host:5432/tracker`. No migration from SQLite |
 | `ANISETTE_URL` | built in | An external [anisette](https://github.com/Dadoum/anisette-v3-server) server, if the built-in one breaks |
+| `ANISETTE_BACKEND` | `android` | Opt into `macos` for the experimental CoreADI provider; leave `ANISETTE_URL` empty |
+| `INSTALL_MACOS_ADI` | `false` | Docker build argument: set `true` to install the optional macOS emulator when building from source |
+| `MACOS_ADI_BINARY` | `data/anisette/CoreADI.x86_64` | Path inside the container to the separately supplied, checksum-verified executable |
+| `KEYCHAIN_ALLOW_UNVERIFIED_SENDERS` | `false` | Opt-in workaround for Keychain peers with unreadable signing keys; [trust tradeoff and setup](docs/KEYCHAIN_RECOVERY.md) |
 | `PORT` / `LOG_LEVEL` | `8080` / `INFO` | |
 | `DEMO_MODE` | `false` | Fake Apple with demo data |
 | `ROUTING_URL` | | Your own [Valhalla](https://github.com/valhalla/valhalla) server for predicted routes. Locks the choice in Settings |
@@ -128,6 +132,10 @@ Only once the internet can reach it:
 
 Back up `data/` together with `SECRET_KEY`. With `DATABASE_URL`, back up the database
 (`pg_dump`) instead.
+
+If Apple sign-in fails with **`KeyError: 'ptm'`**, see the
+[experimental macOS ADI backend](docs/MACOS_ADI.md) for the opt-in workaround,
+Windows/Docker setup, required binary checksum, and reauthentication steps.
 
 ## Predicted routes
 

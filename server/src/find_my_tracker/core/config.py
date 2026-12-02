@@ -6,7 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 #: Long enough to survive a password spray against an internet-facing server.
@@ -38,6 +38,16 @@ class Settings(BaseSettings):
     database_url: str | None = None
     static_dir: Path | None = None
     anisette_url: str | None = None
+    anisette_backend: Literal["android", "macos"] = "android"
+    macos_adi_binary: Path | None = None
+    # Explicit trust tradeoff for peers the pinned permanent-info parser cannot read.
+    keychain_allow_unverified_senders: bool = False
+
+    @model_validator(mode="after")
+    def validate_anisette_backend(self) -> Settings:
+        if self.anisette_backend == "macos" and self.anisette_url:
+            raise ValueError("Leave ANISETTE_URL empty when ANISETTE_BACKEND=macos.")
+        return self
 
     host: str = "0.0.0.0"  # noqa: S104 - runs inside a container
     port: int = 8080
@@ -79,6 +89,10 @@ class Settings(BaseSettings):
     @property
     def anisette_libs_path(self) -> Path:
         return self.data_dir / "anisette" / "ani_libs.bin"
+
+    @property
+    def macos_adi_binary_path(self) -> Path:
+        return self.macos_adi_binary or self.data_dir / "anisette" / "CoreADI.x86_64"
 
     @property
     def host_allowlist(self) -> list[str]:

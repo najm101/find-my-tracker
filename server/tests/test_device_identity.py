@@ -4,9 +4,12 @@ import re
 import sqlite3
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from find_my_tracker.core.config import Settings
+from find_my_tracker.core.container import Container
+from find_my_tracker.features.apple_account.identity import DeviceIdentityService
 from find_my_tracker.integrations.apple.fake import FakeAppleClientFactory
 from find_my_tracker.integrations.apple.gateway import FindMyPyClientFactory
 from find_my_tracker.integrations.apple.types import DeviceIdentity
@@ -49,6 +52,35 @@ def test_provisioning_is_captured_after_first_sign_in(
     assert apple.identity is not None and apple.identity.anisette is None
     sign_in(admin)
     assert apple.identity.anisette == {"type": "fake", "prov": "state"}
+
+
+def test_changed_backend_state_is_captured_and_survives_reload(
+    admin: TestClient,
+    apple: FakeAppleClientFactory,
+    container: Container,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sign_in(admin)
+    assert apple.identity is not None
+    previous = apple.identity.to_json()
+    changed = {"type": "aniMacOS", "state": "new-provisioning"}
+    client = apple.new()
+    monkeypatch.setattr(
+        client, "export_session", lambda: {"identity": {**previous, "anisette": changed}}
+    )
+    assert admin.portal is not None
+    admin.portal.call(container.device_identity.capture, client)
+
+    restarted = FakeAppleClientFactory()
+    service = DeviceIdentityService(container.db, container.secrets, restarted)
+    admin.portal.call(service.load)
+    assert restarted.identity is not None
+    assert restarted.identity.anisette == changed
+    assert (restarted.identity.uid, restarted.identity.devid, restarted.identity.serial) == (
+        previous["uid"],
+        previous["devid"],
+        previous["serial"],
+    )
 
 
 def test_identity_survives_restart(settings: Settings) -> None:
